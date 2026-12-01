@@ -43,7 +43,7 @@ class LineOptimizationResult(_LimitedTuple):
 
     cost: float
     line_plan: list[tuple[str, int]]
-    _len: ClassVar[int] = 2
+    _tuple_attrs: ClassVar[tuple[str, ...]] = ("cost", "line_plan")
 
 
 @optimod()
