@@ -20,7 +20,6 @@ Note that this captures output via the gurobipy and optimod python loggers. It
 may not work as expected when multithreading in Python.
 """
 
-from dataclasses import fields
 import functools
 import logging
 import re

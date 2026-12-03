@@ -3,8 +3,8 @@ Line Optimization in Public Transportation Networks
 ---------------------------------------------------
 """
 
-from dataclasses import dataclass
 import logging
+from dataclasses import dataclass
 from typing import ClassVar
 
 import gurobipy as gp
@@ -22,7 +22,7 @@ except ImportError:
     mpl = None
 
 
-from gurobi_optimods.utils import optimod, _LimitedTuple
+from gurobi_optimods.utils import _LimitedTuple, optimod
 
 logger = logging.getLogger(__name__)
 
