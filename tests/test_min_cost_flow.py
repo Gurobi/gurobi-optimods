@@ -110,6 +110,28 @@ class TestMinCostFlow(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "Unsatisfiable flows"):
             obj, sol = mcf.min_cost_flow_pandas(edge_data, node_data)
 
+    def test_result_dataclass(self):
+        edge_data, node_data = datasets.simple_graph_pandas()
+        result = mcf.min_cost_flow_pandas(edge_data, node_data)
+        self.assertIsInstance(result, mcf.MinCostFlowResult)
+        self.assertEqual(len(result), 2)
+        self.assertIs(result[0], result.cost)
+        self.assertIs(result[1], result.flow)
+        self.assertEqual(result.cost, 31)
+
+        G, cap, cost, demands = datasets.simple_graph_scipy()
+        result = mcf.min_cost_flow_scipy(G, cap, cost, demands)
+        self.assertIsInstance(result, mcf.MinCostFlowResult)
+        self.assertIs(result[0], result.cost)
+        self.assertIs(result[1], result.flow)
+
+    @unittest.skipIf(nx is None, "networkx is not installed")
+    def test_result_dataclass_networkx(self):
+        result = mcf.min_cost_flow_networkx(datasets.simple_graph_networkx())
+        self.assertIsInstance(result, mcf.MinCostFlowResult)
+        self.assertIs(result[0], result.cost)
+        self.assertIs(result[1], result.flow)
+
     def test_scipy(self):
         G, cap, cost, demands = datasets.simple_graph_scipy()
         cost, sol = mcf.min_cost_flow_scipy(G, cap, cost, demands)

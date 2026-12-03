@@ -4,6 +4,8 @@ Minimum Cost Flow
 """
 
 import logging
+from dataclasses import dataclass
+from typing import ClassVar
 
 import gurobipy as gp
 import gurobipy_pandas as gppd  # noqa: F401
@@ -17,9 +19,29 @@ try:
 except ImportError:
     nx = None
 
-from gurobi_optimods.utils import optimod
+from gurobi_optimods.utils import _LimitedTuple, optimod
 
 logger = logging.getLogger(__name__)
+
+
+@dataclass
+class MinCostFlowResult(_LimitedTuple):
+    """
+    Data class representing the result of a minimum cost flow problem.
+
+    Attributes
+    ----------
+    cost : float
+        Cost of the minimum cost flow.
+    flow
+        The flow in the solution. Its type depends on the function: a Series
+        indexed by arc (pandas), a sparse array (scipy), or a subgraph of the
+        input graph (networkx).
+    """
+
+    cost: float
+    flow: object
+    _tuple_attrs: ClassVar[tuple[str, ...]] = ("cost", "flow")
 
 
 @optimod()
@@ -54,9 +76,9 @@ def min_cost_flow_pandas(
 
     Returns
     -------
-    tuple
-        Cost of the minimum cost flow (float), dictionary indexed by edges with
-        non-zero flow in the solution (Series)
+    result : MinCostFlowResult
+        * ``result.cost``: Cost of the minimum cost flow.
+        * ``result.flow``: Flow on each arc in the solution (Series).
     """
     with create_env() as env, gp.Model(env=env) as model:
         model.ModelSense = GRB.MINIMIZE
@@ -88,7 +110,7 @@ def min_cost_flow_pandas(
             raise ValueError("Unsatisfiable flows")
 
         arc_df = arc_df.set_index([source_label, target_label])
-        return model.ObjVal, arc_df["flow"].gppd.X
+        return MinCostFlowResult(model.ObjVal, arc_df["flow"].gppd.X)
 
 
 @optimod()
@@ -115,9 +137,9 @@ def min_cost_flow_scipy(
 
     Returns
     -------
-    tuple
-        Cost of the minimum cost flow (float), dictionary indexed by edges with
-        non-zero flow in the solution (spmatrix)
+    result : MinCostFlowResult
+        * ``result.cost``: Cost of the minimum cost flow.
+        * ``result.flow``: Flow on each edge in the solution (sparse array).
     """
     G = G.tocoo()
 
@@ -153,7 +175,9 @@ def min_cost_flow_scipy(
         edge_source_result = edge_source[select]
         edge_target_result = edge_target[select]
         arg = (x.X[select], (edge_source_result, edge_target_result))
-        return model.ObjVal, sp.coo_array(arg, dtype=float, shape=G.shape)
+        return MinCostFlowResult(
+            model.ObjVal, sp.coo_array(arg, dtype=float, shape=G.shape)
+        )
 
 
 @optimod()
@@ -168,9 +192,9 @@ def min_cost_flow_networkx(G, *, create_env):
 
     Returns
     -------
-    tuple
-        Cost of the minimum cost flow (float), a subgraph of the original graph
-        specifying the flow
+    result : MinCostFlowResult
+        * ``result.cost``: Cost of the minimum cost flow.
+        * ``result.flow``: Subgraph of the original graph specifying the flow.
     """
     logger.info(
         f"Solving min-cost flow with {len(G.nodes)} nodes and {len(G.edges)} edges"
@@ -220,4 +244,4 @@ def min_cost_flow_networkx(G, *, create_env):
             [(edge[0], edge[1], {"flow": v.X}) for edge, v in x.items() if v.X > 0.1]
         )
 
-        return model.ObjVal, resulting_flow
+        return MinCostFlowResult(model.ObjVal, resulting_flow)
