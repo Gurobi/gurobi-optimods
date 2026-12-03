@@ -14,10 +14,10 @@ API Reference
    :members: max_flow
 
 .. automodule:: gurobi_optimods.metromap
-   :members: metromap
+   :members: metromap, MetromapResult
 
 .. automodule:: gurobi_optimods.min_cost_flow
-   :members: min_cost_flow_pandas, min_cost_flow_networkx, min_cost_flow_scipy
+   :members: min_cost_flow_pandas, min_cost_flow_networkx, min_cost_flow_scipy, MinCostFlowResult
 
 .. automodule:: gurobi_optimods.min_cut
    :members: min_cut, MinCutResult

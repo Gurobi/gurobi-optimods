@@ -5,6 +5,8 @@ Metro Map: Computing an Octilinear Graph Representation
 
 import logging
 import math
+from dataclasses import dataclass
+from typing import ClassVar
 
 import gurobipy as gp
 import pandas as pd
@@ -28,9 +30,28 @@ except ImportError:
     pio = None
 
 
-from gurobi_optimods.utils import optimod
+from gurobi_optimods.utils import _LimitedTuple, optimod
 
 logger = logging.getLogger(__name__)
+
+
+@dataclass
+class MetromapResult(_LimitedTuple):
+    """
+    Data class representing the result of the metromap Mod.
+
+    Attributes
+    ----------
+    graph : networkx.Graph
+        Graph with node property ``pos_oct`` holding the x and y coordinates
+        of the octilinear representation.
+    edge_directions : dict
+        Direction of each edge (needed for plotting).
+    """
+
+    graph: "nx.Graph"
+    edge_directions: dict
+    _tuple_attrs: ClassVar[tuple[str, ...]] = ("graph", "edge_directions")
 
 
 @optimod()
@@ -67,9 +88,11 @@ def metromap(
 
     Returns
     -------
-    tuple
-        - networkx graph with node property pos_oct representing the x and y coordinates of the octilinear representation
-        - Python dict for direction for each edge (needed for plotting)
+    result : MetromapResult
+        * ``result.graph``: networkx graph with node property ``pos_oct``
+          representing the x and y coordinates of the octilinear representation.
+        * ``result.edge_directions``: Python dict with the direction of each
+          edge (needed for plotting).
     """
     if nx is None:
         raise RuntimeError("Mod needs networkx package!")
@@ -201,9 +224,11 @@ def create_model(
 
     Returns
     -------
-    tuple
-        - networkx graph with node property pos_oct representing the x and y coordinates of the octilinear representation
-        - Python dict for direction for each edge (needed for plotting)
+    result : MetromapResult
+        * ``result.graph``: networkx graph with node property ``pos_oct``
+          representing the x and y coordinates of the octilinear representation.
+        * ``result.edge_directions``: Python dict with the direction of each
+          edge (needed for plotting).
     """
 
     edge_directions_out = dict()
@@ -356,7 +381,7 @@ def create_model(
                     if edge_direction[v, u, i].X > 0.5:
                         edge_directions_out[(v, u)] = i
 
-    return graph, edge_directions_out
+    return MetromapResult(graph, edge_directions_out)
 
 
 # Helper function

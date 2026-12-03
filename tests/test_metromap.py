@@ -8,7 +8,7 @@ try:
 except ImportError:
     nx = None
 
-from gurobi_optimods.metromap import metromap
+from gurobi_optimods.metromap import MetromapResult, metromap
 
 # to run only the unittests for the metromap optimod use this command
 # python -m unittest tests.test_metromap.Testmap
@@ -96,6 +96,17 @@ class Testmap(unittest.TestCase):
             "Node with number 0 has node degree 9. "
             "Octilinear representation is not possible for node degree larger than 8",
         )
+
+    def test_result_dataclass(self):
+        edge_data = pd.read_csv(io.StringIO(small1_edges))
+        graph = nx.from_pandas_edgelist(
+            edge_data.reset_index(), create_using=nx.Graph()
+        )
+        result = metromap(graph)
+        self.assertIsInstance(result, MetromapResult)
+        self.assertEqual(len(result), 2)
+        self.assertIs(result[0], result.graph)
+        self.assertIs(result[1], result.edge_directions)
 
     def test_small_no_geodata_no_lines(self):
         edge_data = pd.read_csv(io.StringIO(small1_edges))
