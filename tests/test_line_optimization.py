@@ -12,7 +12,6 @@ except ImportError:
 
 import gurobi_optimods.line_optimization as lop
 from gurobi_optimods import datasets
-from tests.utils import assert_tuple_compatibility
 
 DATA_FILE_DIR = pathlib.Path(__file__).parent / "data"
 
@@ -237,7 +236,12 @@ class Testlop(unittest.TestCase):
         obj_cost, final_lines = result
         self.assertEqual(obj_cost, 21)
         self.assertEqual(final_lines, [("L1", 3)])
-        assert_tuple_compatibility(self, result)
+
+        # Check the 2-tuple is equivalent to expected dataclass fields
+        # (backward compatibility only, no need to test exhaustively)
+        self.assertIs(obj_cost, result.cost)
+        self.assertIs(final_lines, result.line_plan)
+        self.assertEqual(len(result), 2)
 
     @unittest.skipIf(nx is None, "networkx is not installed")
     def test_shortestPath(self):
