@@ -156,3 +156,15 @@ def optimod(mod_logger=None):
         return optimod_decorated
 
     return optimod_decorator
+
+
+class _LimitedTuple:
+    # dataclasses can inherit (limited) tuple-compatible behavior from this class
+    def __len__(self):
+        return len(self._tuple_attrs)
+
+    def __iter__(self):
+        return (getattr(self, attr) for attr in self._tuple_attrs)
+
+    def __getitem__(self, index):
+        return tuple(self)[index]
